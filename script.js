@@ -1,237 +1,270 @@
-console.log("Website Loaded");
+console.log("EventHub Website Loaded Successfully!");
 
-document
-.getElementById("registrationForm")
-.addEventListener("submit", submitForm);
+document.addEventListener("DOMContentLoaded", function () {
 
-function validatePhone(phone){
+    const form = document.getElementById("registrationForm");
 
-    let phonePattern = /^[0-9]{10}$/;
+    if (form) {
+        form.addEventListener("submit", submitForm);
+    }
 
+    loadSavedPreference();
+
+    setMinDate();
+});
+
+/* =========================
+   VALIDATION FUNCTIONS
+========================= */
+
+function validatePhone(phone) {
+
+    const phonePattern = /^[6-9]\d{9}$/;
     return phonePattern.test(phone);
 }
 
-function validateEmail(email){
+function validateEmail(email) {
 
-    let emailPattern =
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailPattern.test(email);
 }
 
-function showEventFee(){
+/* =========================
+   EVENT FEE DISPLAY
+========================= */
 
-    let event =
-    document.getElementById("eventType").value;
+function showEventFee() {
+
+    const event = document.getElementById("eventType").value;
 
     let fee = "";
 
-    if(event == "music"){
-        fee = "Fee: Free";
+    switch (event) {
+
+        case "music":
+            fee = "🎵 Registration Fee: Free";
+            break;
+
+        case "coding":
+            fee = "💻 Registration Fee: ₹500";
+            break;
+
+        case "market":
+            fee = "🛒 Registration Fee: Free";
+            break;
+
+        default:
+            fee = "";
     }
 
-    else if(event == "coding"){
-        fee = "Fee: $10";
-    }
-
-    else if(event == "market"){
-        fee = "Fee: Free";
-    }
-
-    document.getElementById("eventFeeDisplay")
-    .innerHTML = fee;
+    document.getElementById("eventFeeDisplay").innerHTML = fee;
 }
 
-function countChars(){
+/* =========================
+   CHARACTER COUNTER
+========================= */
 
-    let text =
-    document.getElementById("message").value;
+function countChars() {
 
-    document.getElementById("charCount")
-    .innerHTML =
-    text.length + " characters";
+    const text = document.getElementById("message").value;
+
+    document.getElementById("charCount").innerHTML =
+        `${text.length} characters`;
 }
 
-function submitForm(event){
+/* =========================
+   FORM SUBMISSION
+========================= */
+
+function submitForm(event) {
 
     event.preventDefault();
 
-    let name =
-    document.getElementById("name").value.trim();
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const date = document.getElementById("date").value;
+    const eventType = document.getElementById("eventType").value;
 
-    let email =
-    document.getElementById("email").value.trim();
+    const output = document.getElementById("outputMessage");
 
-    let phone =
-    document.getElementById("phone").value.trim();
+    output.classList.remove("text-danger", "text-success");
 
-    let date =
-    document.getElementById("date").value;
+    if (name.length < 3) {
 
-    let eventType =
-    document.getElementById("eventType").value;
+        output.classList.add("text-danger");
+        output.innerHTML = "Please enter a valid name";
+        return;
+    }
 
-    let output =
-    document.getElementById("outputMessage");
+    if (!validateEmail(email)) {
 
-    if(name === ""){
+        output.classList.add("text-danger");
+        output.innerHTML = "Please enter a valid email address";
+        return;
+    }
 
-        output.style.color = "red";
+    if (!validatePhone(phone)) {
 
+        output.classList.add("text-danger");
         output.innerHTML =
-        "Please enter your name";
-
+            "Please enter a valid 10-digit Indian mobile number";
         return;
     }
 
-    if(!validateEmail(email)){
+    if (date === "") {
 
-        output.style.color = "red";
-
-        output.innerHTML =
-        "Please enter a valid email address";
-
+        output.classList.add("text-danger");
+        output.innerHTML = "Please select an event date";
         return;
     }
 
-    if(!validatePhone(phone)){
+    if (eventType === "") {
 
-        output.style.color = "red";
-
-        output.innerHTML =
-        "Please enter a valid 10 digit phone number";
-
+        output.classList.add("text-danger");
+        output.innerHTML = "Please select an event type";
         return;
     }
 
-    if(date === ""){
+    const registrationData = {
+        name,
+        email,
+        phone,
+        date,
+        eventType,
+        message: document.getElementById("message").value,
+        registeredOn: new Date().toLocaleString()
+    };
 
-        output.style.color = "red";
+    let registrations =
+        JSON.parse(localStorage.getItem("registrations")) || [];
 
-        output.innerHTML =
-        "Please select a date";
-
-        return;
-    }
-
-    if(eventType === ""){
-
-        output.style.color = "red";
-
-        output.innerHTML =
-        "Please select an event type";
-
-        return;
-    }
-
-    output.style.color = "green";
-
-    output.innerHTML =
-    "✅ Registration Successful!";
-
-    document
-    .getElementById("registrationForm")
-    .reset();
-
-    document
-    .getElementById("charCount")
-    .innerHTML =
-    "0 characters";
-
-    document
-    .getElementById("eventFeeDisplay")
-    .innerHTML = "";
-}
-
-function enlargeImage(img){
-
-    if(img.style.transform == "scale(1.2)"){
-
-        img.style.transform = "scale(1)";
-    }
-
-    else{
-
-        img.style.transform = "scale(1.2)";
-    }
-}
-
-function videoReady(){
-
-    document
-    .getElementById("videoStatus")
-    .innerHTML =
-    "🎥 Video ready to play";
-}
-
-window.onbeforeunload = function(){
-
-    return "Are you sure you want to leave?";
-}
-
-function savePreference(){
-
-    let pref =
-    document.getElementById("prefEvent").value;
-
-    if(pref == ""){
-
-        document
-        .getElementById("prefMessage")
-        .innerHTML =
-        "Please select a preference";
-
-        return;
-    }
+    registrations.push(registrationData);
 
     localStorage.setItem(
-        "eventPreference",
-        pref
+        "registrations",
+        JSON.stringify(registrations)
     );
 
-    sessionStorage.setItem(
-        "tempPreference",
-        pref
-    );
+    output.classList.add("text-success");
+    output.innerHTML = "✅ Registration Successful!";
 
-    document
-    .getElementById("prefMessage")
-    .innerHTML =
-    "✅ Preference Saved";
+    document.getElementById("registrationForm").reset();
+
+    document.getElementById("charCount").innerHTML =
+        "0 characters";
+
+    document.getElementById("eventFeeDisplay").innerHTML = "";
 }
 
-window.onload = function(){
+/* =========================
+   IMAGE ENLARGE
+========================= */
 
-    let saved =
-    localStorage.getItem("eventPreference");
+function enlargeImage(img) {
 
-    if(saved){
+    if (img.style.transform === "scale(1.3)") {
 
-        document
-        .getElementById("prefEvent")
-        .value = saved;
+        img.style.transform = "scale(1)";
+
+    } else {
+
+        img.style.transform = "scale(1.3)";
+        img.style.transition = "0.4s";
     }
 }
 
-function clearPreferences(){
+/* =========================
+   VIDEO STATUS
+========================= */
 
-    localStorage.clear();
+function videoReady() {
 
-    sessionStorage.clear();
-
-    document
-    .getElementById("prefMessage")
-    .innerHTML =
-    "Preferences Cleared";
+    document.getElementById("videoStatus").innerHTML =
+        "🎥 Video Ready To Play";
 }
 
-function findLocation(){
+/* =========================
+   SAVE PREFERENCE
+========================= */
+
+function savePreference() {
+
+    const pref =
+        document.getElementById("prefEvent").value;
+
+    const msg =
+        document.getElementById("prefMessage");
+
+    if (pref === "") {
+
+        msg.innerHTML =
+            "Please select an event preference";
+
+        msg.style.color = "red";
+
+        return;
+    }
+
+    localStorage.setItem("eventPreference", pref);
+    sessionStorage.setItem("tempPreference", pref);
+
+    msg.style.color = "green";
+    msg.innerHTML = "✅ Preference Saved Successfully";
+}
+
+/* =========================
+   LOAD PREFERENCE
+========================= */
+
+function loadSavedPreference() {
+
+    const saved =
+        localStorage.getItem("eventPreference");
+
+    if (saved) {
+
+        document.getElementById("prefEvent").value =
+            saved;
+
+        document.getElementById("prefMessage").innerHTML =
+            "Saved Preference Loaded";
+    }
+}
+
+/* =========================
+   CLEAR PREFERENCES
+========================= */
+
+function clearPreferences() {
+
+    localStorage.removeItem("eventPreference");
+    sessionStorage.clear();
+
+    document.getElementById("prefEvent").value = "";
+
+    document.getElementById("prefMessage").innerHTML =
+        "Preferences Cleared";
+
+    document.getElementById("prefMessage").style.color =
+        "red";
+}
+
+/* =========================
+   GEOLOCATION
+========================= */
+
+function findLocation() {
+
+    if (!navigator.geolocation) {
+
+        alert("Geolocation is not supported.");
+        return;
+    }
 
     navigator.geolocation.getCurrentPosition(
-
         showPosition,
         showError,
-
         {
             enableHighAccuracy: true,
             timeout: 5000
@@ -239,28 +272,82 @@ function findLocation(){
     );
 }
 
-function showPosition(position){
+function showPosition(position) {
 
-    document
-    .getElementById("geoResult")
-    .innerHTML =
-
-    "📍 Latitude: " +
-    position.coords.latitude +
-
-    "<br>📍 Longitude: " +
-    position.coords.longitude;
+    document.getElementById("geoResult").innerHTML =
+        `
+        <strong>📍 Your Location</strong><br>
+        Latitude: ${position.coords.latitude}<br>
+        Longitude: ${position.coords.longitude}
+        `;
 }
 
-function showError(error){
+function showError(error) {
 
-    if(error.code == 1){
+    switch (error.code) {
 
-        alert("Permission Denied");
-    }
+        case 1:
+            alert("Permission Denied");
+            break;
 
-    else if(error.code == 3){
+        case 2:
+            alert("Location Unavailable");
+            break;
 
-        alert("Location Request Timeout");
+        case 3:
+            alert("Location Request Timeout");
+            break;
+
+        default:
+            alert("Unknown Error");
     }
 }
+
+/* =========================
+   DATE VALIDATION
+========================= */
+
+function setMinDate() {
+
+    const dateInput =
+        document.getElementById("date");
+
+    if (dateInput) {
+
+        const today =
+            new Date().toISOString().split("T")[0];
+
+        dateInput.min = today;
+    }
+}
+
+/* =========================
+   BEFORE LEAVE WARNING
+========================= */
+
+window.onbeforeunload = function () {
+
+    return "Are you sure you want to leave this page?";
+};
+
+/* =========================
+   SMOOTH SCROLLING
+========================= */
+
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+
+    anchor.addEventListener("click", function (e) {
+
+        e.preventDefault();
+
+        const target =
+            document.querySelector(this.getAttribute("href"));
+
+        if (target) {
+
+            target.scrollIntoView({
+                behavior: "smooth"
+            });
+        }
+    });
+});
